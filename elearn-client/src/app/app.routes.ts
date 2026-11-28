@@ -14,6 +14,7 @@ import { Attendance } from './components/dashboard/attendance/attendance';
 import { AbsenceView } from './components/dashboard/attendance/absence-view';
 import { AdminAbsence } from './components/dashboard/attendance/admin-absence';
 import { ElementWorkspaceView } from './components/dashboard/modules/element-workspace';
+import { LiveSessions } from './components/dashboard/live-sessions/live-sessions';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -37,7 +38,8 @@ export const routes: Routes = [
       { path: 'requests', component: Requests },
       { path: 'modules', component: ModuleList },
       { path: 'modules/:id/elements', component: ElementDetail },
-      { path: 'modules/:id/elements/:elementId', component: ElementWorkspaceView }
+      { path: 'modules/:id/elements/:elementId', component: ElementWorkspaceView },
+      { path: 'live-sessions', component: LiveSessions },
     ]
   },
   { path: '**', redirectTo: '/' },
