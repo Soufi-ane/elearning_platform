@@ -72,13 +72,13 @@ public class DataSeeder implements CommandLineRunner {
   public void run(String... args) throws Exception {
     boolean forceSeed = args.length > 0 && "seed".equalsIgnoreCase(args[0]);
     boolean emptyDb =
-      "DEV".equalsIgnoreCase(environment) &&
+      "local".equalsIgnoreCase(environment) &&
       (moduleRepository.count() == 0 ||
        elementRepository.count() == 0 ||
        dayPlanRepository.count() < 30);
 
     if (forceSeed || emptyDb) {
-      if (!"DEV".equalsIgnoreCase(environment) && userRepository.count() > 0) {
+      if (!"local".equalsIgnoreCase(environment) && userRepository.count() > 0) {
         return;
       }
 

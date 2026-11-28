@@ -155,7 +155,7 @@ public class UserService {
     );
     ResponseCookie cookie = ResponseCookie.from("jwt", token)
       .httpOnly(true)
-      .secure(!environment.equals("DEV"))
+      .secure(!environment.equals("local"))
       .path("/")
       .maxAge(Duration.ofDays(1))
       .sameSite("Strict")
@@ -168,7 +168,7 @@ public class UserService {
   public ResponseEntity<?> logout(HttpServletResponse response) {
     ResponseCookie cookie = ResponseCookie.from("jwt", "")
       .httpOnly(true)
-      .secure(!environment.equals("DEV"))
+      .secure(!environment.equals("local"))
       .path("/")
       .maxAge(0)
       .sameSite("Strict")
