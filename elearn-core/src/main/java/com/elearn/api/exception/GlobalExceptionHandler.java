@@ -1,46 +1,69 @@
 package com.elearn.api.exception;
 
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
+import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  public record ErrorResponse(
+    LocalDateTime timestamp,
+    String message,
+    int status,
+    String bbbMessageKey
+  ) {}
+
   @ExceptionHandler(ResourceNotFoundException.class)
-  public ResponseEntity<Map<String, Object>> handleEntityNotFound(RuntimeException ex){
-
-    Map<String, Object> body = generateBody(ex.getMessage(), HttpStatus.NOT_FOUND);
-    return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
-
+  public ResponseEntity<ErrorResponse> handleEntityNotFound(
+    RuntimeException ex
+  ) {
+    return build(ex.getMessage(), HttpStatus.NOT_FOUND, null);
   }
 
-  @ExceptionHandler({UsernameOrEmailTakenException.class, InvalidCredentialsException.class})
-  public ResponseEntity<Map<String, Object>> handleUniqueFields(RuntimeException ex){
-
-    Map<String, Object> body = generateBody(ex.getMessage(), HttpStatus.CONFLICT);
-    return new ResponseEntity<>(body, HttpStatus.CONFLICT);
-
+  @ExceptionHandler({
+    UsernameOrEmailTakenException.class,
+    InvalidCredentialsException.class
+  })
+  public ResponseEntity<ErrorResponse> handleUniqueFields(
+    RuntimeException ex
+  ) {
+    return build(ex.getMessage(), HttpStatus.CONFLICT, null);
   }
 
   @ExceptionHandler(BadRequestException.class)
-  public ResponseEntity<Map<String, Object>> handleBadRequests(RuntimeException ex){
-
-    Map<String, Object> body = generateBody(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
-
+  public ResponseEntity<ErrorResponse> handleBadRequests(
+    RuntimeException ex
+  ) {
+    return build(ex.getMessage(), HttpStatus.BAD_REQUEST, null);
   }
 
-  private Map<String, Object> generateBody(String message, HttpStatus status){
-    Map<String, Object> body = new HashMap<>();
-    body.put("timestamp", LocalDateTime.now());
-    body.put("message", message);
-    body.put("status", status.value());
-    return body;
+  @ExceptionHandler(BbbIntegrationException.class)
+  public ResponseEntity<ErrorResponse> handleBbbError(
+    BbbIntegrationException ex
+  ) {
+    return build(
+      ex.getMessage(),
+      HttpStatus.BAD_GATEWAY,
+      ex.getBbbMessageKey()
+    );
   }
 
+  private ResponseEntity<ErrorResponse> build(
+    String message,
+    HttpStatus status,
+    String bbbMessageKey
+  ) {
+    ErrorResponse body = new ErrorResponse(
+      LocalDateTime.now(),
+      message,
+      status.value(),
+      bbbMessageKey
+    );
+    return new ResponseEntity<>(body, status);
+  }
 }
