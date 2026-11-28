@@ -20,13 +20,6 @@
     </div>
   }
 
-  @if (mockJoinUrl()) {
-    <div class="p-3 text-xs bg-[#14261C] border border-[#C8A96E] space-y-1">
-      <p class="text-[#C8A96E] uppercase tracking-wider">Mock Mode Signed Join URL</p>
-      <p class="text-[#EAE3D5] break-all font-mono">{{ mockJoinUrl() }}</p>
-    </div>
-  }
-
   @if (showForm() && canHost) {
     <form
       (ngSubmit)="create()"

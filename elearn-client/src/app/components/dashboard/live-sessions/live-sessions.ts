@@ -31,7 +31,6 @@ export class LiveSessions implements OnInit {
   selectedSessionId = signal<string | null>(null);
   loading = signal(false);
   error = signal<string | null>(null);
-  mockJoinUrl = signal<string | null>(null);
   showForm = signal(false);
 
   title = '';
@@ -117,15 +116,10 @@ export class LiveSessions implements OnInit {
 
   join(id: string): void {
     this.error.set(null);
-    this.mockJoinUrl.set(null);
     this.liveService.joinSession(id).subscribe({
       next: (res: LiveSessionJoinResponse) => {
         this.loadSessions();
-        if (res.mockMode) {
-          this.mockJoinUrl.set(res.joinUrl);
-        } else {
-          window.open(res.joinUrl, '_blank', 'noopener');
-        }
+        window.open(res.joinUrl, '_blank', 'noopener');
       },
       error: (err: HttpErrorResponse) => {
         this.error.set(err?.error?.message || 'Cannot join session');
