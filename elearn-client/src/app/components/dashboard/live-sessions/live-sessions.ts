@@ -1,11 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { LiveSessionsService } from './live-sessions.service';
 import { LoginService } from '../../login/login.service';
 import {
   Element,
   LiveSession,
+  LiveSessionJoinResponse,
   LiveSessionStatus,
   Role,
   SessionParticipant,
@@ -18,7 +20,7 @@ import {
   templateUrl: './live-sessions.html'
 })
 export class LiveSessions implements OnInit {
-  private liveService = inject(LiveSessionsService);
+  private liveService: LiveSessionsService = inject(LiveSessionsService);
   private loginService = inject(LoginService);
 
   user = this.loginService.userProfile()!;
@@ -49,7 +51,7 @@ export class LiveSessions implements OnInit {
     this.loadSessions();
     if (this.canHost) {
       this.liveService.getManageableElements().subscribe({
-        next: data => {
+        next: (data: Element[]) => {
           this.elements.set(data);
           if (data.length > 0 && !this.elementId) {
             this.elementId = data[0].id;
@@ -63,11 +65,11 @@ export class LiveSessions implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.liveService.getSessions().subscribe({
-      next: data => {
+      next: (data: LiveSession[]) => {
         this.sessions.set(data);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err: HttpErrorResponse) => {
         this.error.set(err?.error?.message || 'Failed to load sessions');
         this.loading.set(false);
       }
@@ -98,7 +100,7 @@ export class LiveSessions implements OnInit {
           this.showForm.set(false);
           this.loadSessions();
         },
-        error: err => {
+        error: (err: HttpErrorResponse) => {
           this.error.set(err?.error?.message || 'Could not create session');
         }
       });
@@ -107,7 +109,9 @@ export class LiveSessions implements OnInit {
   start(id: string): void {
     this.liveService.startSession(id).subscribe({
       next: () => this.loadSessions(),
-      error: err => this.error.set(err?.error?.message || 'Failed to start')
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err?.error?.message || 'Failed to start');
+      }
     });
   }
 
@@ -115,7 +119,7 @@ export class LiveSessions implements OnInit {
     this.error.set(null);
     this.mockJoinUrl.set(null);
     this.liveService.joinSession(id).subscribe({
-      next: res => {
+      next: (res: LiveSessionJoinResponse) => {
         this.loadSessions();
         if (res.mockMode) {
           this.mockJoinUrl.set(res.joinUrl);
@@ -123,21 +127,27 @@ export class LiveSessions implements OnInit {
           window.open(res.joinUrl, '_blank', 'noopener');
         }
       },
-      error: err => this.error.set(err?.error?.message || 'Cannot join session')
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err?.error?.message || 'Cannot join session');
+      }
     });
   }
 
   end(id: string): void {
     this.liveService.endSession(id).subscribe({
       next: () => this.loadSessions(),
-      error: err => this.error.set(err?.error?.message || 'Failed to end')
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err?.error?.message || 'Failed to end');
+      }
     });
   }
 
   cancel(id: string): void {
     this.liveService.cancelSession(id).subscribe({
       next: () => this.loadSessions(),
-      error: err => this.error.set(err?.error?.message || 'Failed to cancel')
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err?.error?.message || 'Failed to cancel');
+      }
     });
   }
 
@@ -150,11 +160,11 @@ export class LiveSessions implements OnInit {
     this.recordings.set([]);
     this.participants.set([]);
     this.liveService.getRecordings(session.id).subscribe({
-      next: data => this.recordings.set(data)
+      next: (data: SessionRecording[]) => this.recordings.set(data)
     });
     if (session.canManage) {
       this.liveService.getParticipants(session.id).subscribe({
-        next: data => this.participants.set(data)
+        next: (data: SessionParticipant[]) => this.participants.set(data)
       });
     }
   }
