@@ -263,3 +263,73 @@ export type ElementWorkspace = {
   materials: MaterialItem[];
   mySubmissions: AssignmentSubmission[];
 };
+
+export enum LiveSessionStatus {
+  SCHEDULED = 'SCHEDULED',
+  LIVE = 'LIVE',
+  ENDED = 'ENDED',
+  CANCELLED = 'CANCELLED'
+}
+
+export type LiveSession = {
+  id: string;
+  meetingId: string;
+  title: string;
+  description?: string | null;
+  status: LiveSessionStatus;
+  recordable: boolean;
+  muteOnStart: boolean;
+  maxParticipants: number;
+  scheduledStart?: string | null;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  createdAt: string;
+  department: Department;
+  year: number;
+  semester: number;
+  groupName?: string | null;
+  dayPlanId?: string | null;
+  element: Element;
+  host: UserInfo;
+  participantCount: number;
+  canManage: boolean;
+};
+
+export type LiveSessionCreatePayload = {
+  title: string;
+  description?: string;
+  elementId: string;
+  groupName?: string;
+  recordable: boolean;
+  muteOnStart: boolean;
+  startImmediately: boolean;
+};
+
+export type LiveSessionJoinResponse = {
+  sessionId: string;
+  meetingId: string;
+  joinUrl: string;
+  role: string;
+  mockMode: boolean;
+};
+
+export type SessionParticipant = {
+  id: string;
+  user: UserInfo;
+  joinedAt: string;
+  lastJoinedAt: string;
+  joinCount: number;
+  moderator: boolean;
+};
+
+export type SessionRecording = {
+  recordId: string;
+  meetingId: string;
+  name: string;
+  state: string;
+  startTime: number;
+  endTime: number;
+  participants: number;
+  playbackUrl: string;
+  lengthMinutes: number;
+};
