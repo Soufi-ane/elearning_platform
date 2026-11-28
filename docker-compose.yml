@@ -24,6 +24,11 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       ENVIRONMENT: ${ENVIRONMENT}
+      BBB_BASE_URL: ${BBB_BASE_URL}
+      BBB_SECRET: ${BBB_SECRET}
+      BBB_LOGOUT_URL: ${BBB_LOGOUT_URL}
+      BBB_CHECKSUM_ALG: ${BBB_CHECKSUM_ALG:-SHA-256}
+      BBB_MOCK_ENABLED: ${BBB_MOCK_ENABLED:-false}
     depends_on:
       - postgres
 
